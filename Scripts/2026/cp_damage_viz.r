@@ -322,26 +322,180 @@ ggplot(aes(el, Gini))+
 
 
 # pivot long to do all dmg 
-dmg_gini <- gini_df %>% 
+dmg_gini <- full_data_df %>% 
   pivot_longer(c("D1_p", "D2_p", "D3_p", "D6_p", "D7_p"),
     names_to = "dmg_type",
     values_to = "per") %>% 
   relocate(Date, loc, band, qid, rep, el, dmg_type, per) %>% 
   select(1:8) %>% 
-  group_by(el, qid, dmg_type) %>% 
-  summarise(gini = Gini(per, na.rm = TRUE))
+  group_by(qid, dmg_type) %>% 
+  summarise(gini = Gini(per, na.rm = TRUE), 
+    el = first(el))
 
 ggplot(dmg_gini, aes(x = el, y = gini))+
   geom_point()+
   facet_wrap(~dmg_type) +
-  geom_smooth(method = 'lm')+
+  geom_smooth(method = 'gam', formula = y ~ s (x, k=4))+
   theme_bw()+
-  labs(title = "Gini by dammage type",
+  labs(title = "Gini by damage type-grouped by quadrat",
     x = "Elevation (m)",
     y = "Gini")+
   theme(title = element_text(size = 20), 
-    axis.text = element_text(size = 16))
+    axis.text = element_text(size = 16),
+    strip.text = element_text(size = 15))
 
+# pivot long max sum by dmg type and tag? ####
+
+full_data_df %>% 
+  pivot_longer(c("D1_p", "D2_p", "D3_p", "D6_p", "D7_p"),
+    names_to = "dmg_type",
+    values_to = "per") %>% 
+  relocate(Date, loc, band, qid, Tag, el, dmg_type, per) %>% 
+  group_by(Tag, dmg_type) %>% 
+  summarise(gini = Gini(per, na.rm = TRUE), 
+    el = first(el),
+    qid = first(qid)) %>% 
+ggplot(aes(x = el, y = gini))+
+  geom_point()+
+  facet_wrap(~dmg_type) +
+  geom_smooth(method = 'gam', formula = y~s (x, k=4))+
+  theme_bw()+
+  labs(title = "Gini by damage type-grouped by tag",
+    x = "Elevation (m)",
+    y = "Gini")+
+  theme(title = element_text(size = 20), 
+    axis.text = element_text(size = 16),
+    strip.text = element_text(size = 15))
+    
+
+
+# max values plot ####
+
+full_data_df %>% 
+  distinct(Tag)
+
+
+
+tag_max <- full_data_df %>% 
+  mutate(total = D1_p + D2_p + D3_p + D6_p + D7_p) %>% 
+  group_by(Tag) %>% 
+  summarise(max = max(total, na.rm = TRUE),
+    qid = first(qid), 
+    el = first(el),
+    loc = first(loc))
+
+
+ggplot(tag_max, aes(x = el, y = max))+
+  geom_point(aes(color = loc), size = 3)+
+  geom_smooth(method = 'gam', , formula = y ~ s (x, k = 4))+
+  theme_bw()+
+  labs(title = "Max total percent damage by tag",
+    x = "Elevation (m)",
+    y = "Max percent damage",
+    color = "Location")+
+  theme(title = element_text(size = 20), 
+    axis.text = element_text(size = 16),
+    legend.text = element_text(size = 16),
+    legend.title = element_text(size = 20))
+
+# gini of total dmg by tag plot ####
+
+gini_total_tag <- full_data_df %>% 
+  mutate(total = D1_p + D2_p + D3_p + D6_p + D7_p) %>% 
+  group_by(Tag) %>% 
+  summarise(gini = Gini(total, na.rm = TRUE),
+    qid = first(qid), 
+    el = first(el),
+    loc = first(loc))
+
+
+ggplot(gini_total_tag, aes(x = el, y = gini))+
+  geom_point(aes(color = loc), size = 3)+
+  geom_smooth(method = 'gam', , formula = y ~ s (x, k = 4))+
+  theme_bw()+
+  labs(title = "Gini of total percent damage by tag",
+    x = "Elevation (m)",
+    y = "Gini of total percent damage",
+    color = "Location")+
+  theme(title = element_text(size = 20), 
+    axis.text = element_text(size = 16),
+    legend.text = element_text(size = 16),
+    legend.title = element_text(size = 20))
+
+# max values by quadrat ####
+
+
+qid_max <- full_data_df %>% 
+  mutate(total = D1_p + D2_p + D3_p + D6_p + D7_p) %>% 
+  group_by(qid) %>% 
+  summarise(max = max(total, na.rm = TRUE), 
+    el = first(el),
+    loc = first(loc))
+
+ggplot(qid_max, aes(x = el, y = max))+
+  geom_point(aes(color = loc), size = 3)+
+  geom_smooth(method = 'gam', , formula = y ~ s (x, k = 4))+
+  theme_bw()+
+  labs(title = "Max total percent damage by quadrat",
+    x = "Elevation (m)",
+    y = "Max percent damage",
+    color = "Location")+
+  theme(title = element_text(size = 20), 
+    axis.text = element_text(size = 16),
+    legend.text = element_text(size = 16),
+    legend.title = element_text(size = 20))
+
+# gini max values by quadrat ####
+
+gini_total_qid <- full_data_df %>% 
+  mutate(total = D1_p + D2_p + D3_p + D6_p + D7_p) %>% 
+  group_by(qid) %>% 
+  summarise(gini = Gini(total, na.rm = TRUE), 
+    el = first(el),
+    loc = first(loc))
+
+
+ggplot(gini_total_qid, aes(x = el, y = gini))+
+  geom_point(aes(color = loc), size = 3)+
+  geom_smooth(method = 'gam', , formula = y ~ s (x, k = 4))+
+  theme_bw()+
+  labs(title = "Gini of total percent damage by quadrat",
+    x = "Elevation (m)",
+    y = "Gini of total percent damage",
+    color = "Location")+
+  theme(title = element_text(size = 20), 
+    axis.text = element_text(size = 16),
+    legend.text = element_text(size = 16),
+    legend.title = element_text(size = 20))
+
+##### Will idea 
+
+full_data_df %>%
+  mutate(total = D1_p + D2_p + D3_p + D6_p + D7_p) %>%
+  group_by(Tag) %>%
+  summarize(max_total = max(total, na.rm = TRUE),
+    qid = first(qid),
+    el = first(el), 
+    loc = first(loc)) %>%
+  group_by(qid) %>%
+  summarise(max = max(max_total, na.rm = TRUE),
+   mean_damage = mean(max_total, na.rm=TRUE),
+    el = first(el),
+    loc = first(loc)) 
+
+
+
+
+
+
+
+
+
+
+
+
+
+#####
 
 
 # CODE WORKS, BUT moving on from this for now. Need to assess time and report back to this code 

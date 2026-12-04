@@ -811,6 +811,13 @@ qid_df <- qid_df[!duplicated(names(qid_df))]
 
 # plant-level dfs
   
+
+  full_data_df %>% 
+    group_by(Tag) %>% 
+    n_groups()
+  
+  
+  
 tag_max <- full_data_df %>% 
   group_by(Tag) %>% 
   summarise(max_1 = max(D1_p, na.rm= TRUE),
