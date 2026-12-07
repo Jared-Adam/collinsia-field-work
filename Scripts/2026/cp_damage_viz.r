@@ -9,9 +9,12 @@ final_cp
 max_value_df
 e_df
 full_data_df
-tag_df
-qid_df
-
+tag_summary_df
+qid_summary_df
+tag_total_avg_gini_df
+tag_dmg_long_gini
+qid_dmg_long_gini
+qid_total_avg_gini_df
 
 # damage vis ####
 
@@ -265,26 +268,12 @@ fill = "Elevation zone")+
 # max damage values ####
   
 # extract the max damage from each plant 
-final_cp %>% # quick vis with the wide df, switching to long
-  group_by(Tag, el, loc) %>% 
-  summarise(D1_value = max(D1_p, na.rm = TRUE),
-D2_value = max(D2_p, na.rm = TRUE),
-D3_value = max(D3_p, na.rm = TRUE),
-D6_value = max(D6_p, na.rm = TRUE),
-D7_value = max(D7_p, na.rm = TRUE)) %>%
-  ungroup() %>% 
-  na.omit() %>% 
-  ggplot(aes(x = el, y = D1_value)) +
+tag_summary_df %>% 
+  ggplot(aes(x = el, y = max_1)) +
   geom_point()
 
-final_cp %>% # just looking at the spread
-  group_by(el) %>% 
-  summarise(max = max(el, na.rm = TRUE)) %>% 
-  print(n = Inf)
-
-
-
-# plot of the max means... Why?
+# e_df plot ####
+# plot of the max means
 e_df %>% 
   ggplot(aes(x = el, y = mean))+
   geom_point(size = 2)+
@@ -300,38 +289,22 @@ x = "Elevation (m)")+
 
 
 
-# GINI ####
-
-
 # average damage 
-full_data_df %>% 
-  group_by(Tag) %>% 
-  mutate(avg_p = (D1_p + D2_p + D3_p + D6_p + D7_p)/5) %>% 
-  summarise(Gini = Gini(avg_p, na.rm = TRUE),
-    el = first(el)) %>%
-ggplot(aes(el, Gini))+
+ tag_total_avg_gini_df %>% 
+ggplot(aes(el, Gini_AVG))+
   geom_point()+
-  geom_smooth(method = 'lm')+
+  geom_smooth(method = 'gam', formula = y~s (x, k=4))+
   theme_bw()+
-  labs(title = "Gini of average damage", 
+  labs(title = "Gini of average overall damage", 
     x = "Elevation (m)", 
     y = "Gini")+
   theme(title = element_text(size = 20),
     axis.text = element_text(size = 16))
 
+# long dfs facet by dmg type ####
+# qid plot for qid dmg long for all dmg 
 
-# pivot long to do all dmg 
-dmg_gini <- full_data_df %>% 
-  pivot_longer(c("D1_p", "D2_p", "D3_p", "D6_p", "D7_p"),
-    names_to = "dmg_type",
-    values_to = "per") %>% 
-  relocate(Date, loc, band, qid, rep, el, dmg_type, per) %>% 
-  select(1:8) %>% 
-  group_by(qid, dmg_type) %>% 
-  summarise(gini = Gini(per, na.rm = TRUE), 
-    el = first(el))
-
-ggplot(dmg_gini, aes(x = el, y = gini))+
+ggplot(qid_dmg_long_gini, aes(x = el, y = gini))+
   geom_point()+
   facet_wrap(~dmg_type) +
   geom_smooth(method = 'gam', formula = y ~ s (x, k=4))+
@@ -343,17 +316,9 @@ ggplot(dmg_gini, aes(x = el, y = gini))+
     axis.text = element_text(size = 16),
     strip.text = element_text(size = 15))
 
-# pivot long max sum by dmg type and tag? ####
+# tag pivot long gini by dmg type and tag 
 
-full_data_df %>% 
-  pivot_longer(c("D1_p", "D2_p", "D3_p", "D6_p", "D7_p"),
-    names_to = "dmg_type",
-    values_to = "per") %>% 
-  relocate(Date, loc, band, qid, Tag, el, dmg_type, per) %>% 
-  group_by(Tag, dmg_type) %>% 
-  summarise(gini = Gini(per, na.rm = TRUE), 
-    el = first(el),
-    qid = first(qid)) %>% 
+tag_dmg_long_gini %>% 
 ggplot(aes(x = el, y = gini))+
   geom_point()+
   facet_wrap(~dmg_type) +
@@ -368,23 +333,9 @@ ggplot(aes(x = el, y = gini))+
     
 
 
-# max values plot ####
+# tag-level plots ####
 
-full_data_df %>% 
-  distinct(Tag)
-
-
-
-tag_max <- full_data_df %>% 
-  mutate(total = D1_p + D2_p + D3_p + D6_p + D7_p) %>% 
-  group_by(Tag) %>% 
-  summarise(max = max(total, na.rm = TRUE),
-    qid = first(qid), 
-    el = first(el),
-    loc = first(loc))
-
-
-ggplot(tag_max, aes(x = el, y = max))+
+ggplot(tag_total_avg_gini_df, aes(x = el, y = max_of_TOTAL))+
   geom_point(aes(color = loc), size = 3)+
   geom_smooth(method = 'gam', , formula = y ~ s (x, k = 4))+
   theme_bw()+
@@ -397,18 +348,9 @@ ggplot(tag_max, aes(x = el, y = max))+
     legend.text = element_text(size = 16),
     legend.title = element_text(size = 20))
 
-# gini of total dmg by tag plot ####
+# gini of total  
 
-gini_total_tag <- full_data_df %>% 
-  mutate(total = D1_p + D2_p + D3_p + D6_p + D7_p) %>% 
-  group_by(Tag) %>% 
-  summarise(gini = Gini(total, na.rm = TRUE),
-    qid = first(qid), 
-    el = first(el),
-    loc = first(loc))
-
-
-ggplot(gini_total_tag, aes(x = el, y = gini))+
+ggplot(tag_total_avg_gini_df, aes(x = el, y = Gini_TOTAL))+
   geom_point(aes(color = loc), size = 3)+
   geom_smooth(method = 'gam', , formula = y ~ s (x, k = 4))+
   theme_bw()+
@@ -421,17 +363,12 @@ ggplot(gini_total_tag, aes(x = el, y = gini))+
     legend.text = element_text(size = 16),
     legend.title = element_text(size = 20))
 
-# max values by quadrat ####
+# quadrat-level plots ####
 
 
-qid_max <- full_data_df %>% 
-  mutate(total = D1_p + D2_p + D3_p + D6_p + D7_p) %>% 
-  group_by(qid) %>% 
-  summarise(max = max(total, na.rm = TRUE), 
-    el = first(el),
-    loc = first(loc))
 
-ggplot(qid_max, aes(x = el, y = max))+
+
+ggplot(qid_total_avg_gini_df, aes(x = el, y = max_of_TOTAL))+
   geom_point(aes(color = loc), size = 3)+
   geom_smooth(method = 'gam', , formula = y ~ s (x, k = 4))+
   theme_bw()+
@@ -444,17 +381,12 @@ ggplot(qid_max, aes(x = el, y = max))+
     legend.text = element_text(size = 16),
     legend.title = element_text(size = 20))
 
-# gini max values by quadrat ####
-
-gini_total_qid <- full_data_df %>% 
-  mutate(total = D1_p + D2_p + D3_p + D6_p + D7_p) %>% 
-  group_by(qid) %>% 
-  summarise(gini = Gini(total, na.rm = TRUE), 
-    el = first(el),
-    loc = first(loc))
+# gini max values by quadrat ###
 
 
-ggplot(gini_total_qid, aes(x = el, y = gini))+
+
+
+ggplot(qid_total_avg_gini_df, aes(x = el, y = Gini_TOTAL))+
   geom_point(aes(color = loc), size = 3)+
   geom_smooth(method = 'gam', , formula = y ~ s (x, k = 4))+
   theme_bw()+
@@ -467,11 +399,11 @@ ggplot(gini_total_qid, aes(x = el, y = gini))+
     legend.text = element_text(size = 16),
     legend.title = element_text(size = 20))
 
-##### Will idea 
+# Will idea ####
 
 full_data_df %>%
   mutate(total = D1_p + D2_p + D3_p + D6_p + D7_p) %>%
-  group_by(Tag) %>%
+  group_by(tag_app) %>%
   summarize(max_total = max(total, na.rm = TRUE),
     qid = first(qid),
     el = first(el), 

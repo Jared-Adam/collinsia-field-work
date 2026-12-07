@@ -754,13 +754,7 @@ tags_appended <- final_cp %>%
 
   
   
-# Hierarchy dfs ####
-# which do I need?
-  # total = final_df
-  # qid level = qid_df
-  # plant level = plant_df
-    # ALL with informative names and fewer non-sense columns 
-
+# Hierarchy dfs: QID  ####
   
   
 full_data_df <- tags_appended 
@@ -819,9 +813,45 @@ qid_gini<- full_data_df %>%
     el = first(el))%>% 
   relocate(qid, el)
   
-qid_df <- bind_cols(qid_max, qid_mean, qid_gini, qid_sd, .name_repair = "minimal") 
-qid_df <- qid_df[!duplicated(names(qid_df))]
+qid_summary_df <- bind_cols(qid_max, qid_mean, qid_gini, qid_sd, .name_repair = "minimal") 
+qid_summary_df <- qid_summary_df[!duplicated(names(qid_summary_df))]
 
+  
+  qid_avg_of_total <- full_data_df %>% 
+  group_by(qid) %>% 
+  summarise(avg_p_all_dmg = mean(c(D1_p, D2_p, D3_p, D6_p, D7_p), na.rm = TRUE),
+    el = first(el),
+    loc = first(loc))
+  
+qid_gini_of_avg <- full_data_df %>% 
+  group_by(qid) %>% 
+  mutate(avg_p = (D1_p + D2_p + D3_p + D6_p + D7_p)/5) %>% 
+  summarise(Gini_AVG = Gini(avg_p, na.rm = TRUE),
+    el = first(el),
+    loc = first(loc)) 
+  
+qid_max_of_total <- full_data_df %>% 
+  mutate(total = D1_p + D2_p + D3_p + D6_p + D7_p) %>% 
+  group_by(qid) %>% 
+  summarise(max_of_TOTAL = max(total, na.rm = TRUE),
+    el = first(el),
+    loc = first(loc))
+  
+qid_gini_of_total <- full_data_df %>% 
+  mutate(total = D1_p + D2_p + D3_p + D6_p + D7_p) %>% 
+  group_by(qid) %>% 
+  summarise(Gini_TOTAL = Gini(total, na.rm = TRUE),
+    el = first(el),
+    loc = first(loc))
+  
+
+qid_total_avg_gini_df <- bind_cols(qid_avg_of_total, qid_gini_of_avg, qid_max_of_total, qid_gini_of_total, .name_repair = "minimal") 
+qid_total_avg_gini_df <- qid_total_avg_gini_df[!duplicated(names(qid_total_avg_gini_df))]
+qid_total_avg_gini_df <- qid_total_avg_gini_df %>% 
+  relocate(qid, el, loc)
+  
+  
+# Hierarchy dfs: TAG  ####
 
 # plant-level dfs
   
@@ -872,16 +902,68 @@ tag_gini<- full_data_df %>%
     el = first(el))%>% 
   relocate(tag_app, el)
   
-tag_df <- bind_cols(tag_max, tag_mean, tag_gini, tag_sd, .name_repair = "minimal") 
-tag_df <- tag_df[!duplicated(names(tag_df))]
+tag_summary_df <- bind_cols(tag_max, tag_mean, tag_gini, tag_sd, .name_repair = "minimal") 
+tag_summary_df <- tag_summary_df[!duplicated(names(tag_summary_df))]
 
+  
+tag_avg_of_total <- full_data_df %>% 
+  group_by(tag_app) %>% 
+  summarise(avg_p_all_dmg = mean(c(D1_p, D2_p, D3_p, D6_p, D7_p), na.rm = TRUE),
+    el = first(el),
+    loc = first(loc)) %>%
+  select(tag_app, el, loc, avg_p_all_dmg)
+  
+tag_gini_of_avg <- full_data_df %>% 
+  group_by(tag_app) %>% 
+  mutate(avg_p = (D1_p + D2_p + D3_p + D6_p + D7_p)/5) %>% 
+  summarise(Gini_AVG = Gini(avg_p, na.rm = TRUE),
+    el = first(el),
+    loc = first(loc)) 
+  
+tag_max_of_total <- full_data_df %>% 
+  mutate(total = D1_p + D2_p + D3_p + D6_p + D7_p) %>% 
+  group_by(tag_app) %>% 
+  summarise(max_of_TOTAL = max(total, na.rm = TRUE),
+    el = first(el),
+    loc = first(loc))
+  
+tag_gini_of_total <- full_data_df %>% 
+  mutate(total = D1_p + D2_p + D3_p + D6_p + D7_p) %>% 
+  group_by(tag_app) %>% 
+  summarise(Gini_TOTAL = Gini(total, na.rm = TRUE),
+    el = first(el),
+    loc = first(loc))
+  
 
+tag_total_avg_gini_df <- bind_cols(tag_avg_of_total, tag_gini_of_avg, tag_max_of_total, tag_gini_of_total, .name_repair = "minimal") 
+tag_total_avg_gini_df <- tag_total_avg_gini_df[!duplicated(names(tag_total_avg_gini_df))]
+tag_total_avg_gini_df <- tag_total_avg_gini_df %>% 
+  relocate(tag_app, el, loc)
+  
+# pivot long ####
+
+tag_dmg_long_gini <- full_data_df %>% 
+  pivot_longer(c("D1_p", "D2_p", "D3_p", "D6_p", "D7_p"),
+    names_to = "dmg_type",
+    values_to = "per") %>% 
+  relocate(Date, loc, band, qid, tag_app, el, dmg_type, per) %>% 
+  group_by(tag_app, dmg_type) %>% 
+  summarise(gini = Gini(per, na.rm = TRUE), 
+    el = first(el),
+    qid = first(qid))
   
   
+qid_dmg_long_gini <- full_data_df %>% 
+  pivot_longer(c("D1_p", "D2_p", "D3_p", "D6_p", "D7_p"),
+    names_to = "dmg_type",
+    values_to = "per") %>% 
+  relocate(Date, loc, band, qid, rep, el, dmg_type, per) %>% 
+  select(1:8) %>% 
+  group_by(qid, dmg_type) %>% 
+  summarise(gini = Gini(per, na.rm = TRUE), 
+    el = first(el))
   
-  
-  
-  
+# ignore ####
   
 # Ignoring the for now as well, I am not sure if I need these at present: 
   # I will need df's with raw metrics, but i have the main df and I can group by  what is needed when I get there?
@@ -992,8 +1074,12 @@ return(list(
   full_data_df = full_data_df,
   e_df = e_df,
   max_value_df = max_value_df,
-  tag_df = tag_df,
-  qid_df = qid_df))
+  tag_summary_df = tag_summary_df,
+  qid_summary_df = qid_summary_df,
+  tag_dmg_long_gini = tag_dmg_long_gini,
+  qid_dmg_long_gini = qid_dmg_long_gini,
+  tag_total_avg_gini_df = tag_total_avg_gini_df,
+  qid_total_avg_gini_df = qid_total_avg_gini_df))
   
 #   tags_complete <- as_tibble(tags_complete)
 # return(tags_complete)
