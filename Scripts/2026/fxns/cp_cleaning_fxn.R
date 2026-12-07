@@ -409,6 +409,7 @@ x = "Elevation (m)")+
   theme_bw()
 
 # Mortality cleaning ####
+  
 
 # See note on 11/4 for rationale
   # Repairing tags that are broken one location at a time 
@@ -734,36 +735,49 @@ final_cp <- tags_complete %>%
     "d7_splitter", "d7_splitter_ok", "d7_splitter_pieces", "d7_splitter_remainder", "EFN.score")) %>% 
   relocate(Date, loc, , band, qid, Tag, rep, el, el_band)
 
-# Does not change anything 
-# tag_revised_df %>% 
-#   expand(nesting(qid, Tag, Date, loc)) %>% 
-#   left_join(tag_revised_df, by = c('qid', 'Tag', 'Date', 'loc'))
 
-# tags_complete
 
-# # Are there any NAs where there should not be?
-# # splitting by loc to take a closer look 
-# hr_test <- tags_complete %>% 
-#   filter(loc == "HR") %>% 
-#   filter(is.na(D1_p))
+  
+# appending duplicate tags ####
 
-# ir_test <- tags_complete %>% 
-#   filter(loc == "IR") %>% 
-#   filter(D1_p == "Dead")
+tags_appended <- final_cp %>%
+  ungroup() %>% 
+  mutate(tag_app = paste(qid, Tag, sep= ".")) %>% 
+  relocate(tag_app, .after = qid) %>% 
+  select(-Tag) 
+   
+# check n 
+  tags_appended %>% 
+    group_by(tag_app) %>% 
+   n_groups()
+  
 
-# # %>% 
-#   filter(is.na(D1_p))
-
+  
+  
 # Hierarchy dfs ####
 # which do I need?
   # total = final_df
   # qid level = qid_df
   # plant level = plant_df
     # ALL with informative names and fewer non-sense columns 
-  
-full_data_df <- final_cp 
 
-# qid level joining of mean, max, sd, and gini 
+  
+  
+full_data_df <- tags_appended 
+
+  
+# check that there are 90 quadrats 
+  
+full_data_df %>% 
+  group_by(qid) %>% 
+  n_groups()
+  
+full_data_df %>% 
+  group_by(qid) %>% 
+  distinct()
+  
+  
+  # qid level joining of mean, max, sd, and gini 
 
 qid_max <- full_data_df %>% 
   group_by(qid) %>% 
@@ -813,50 +827,50 @@ qid_df <- qid_df[!duplicated(names(qid_df))]
   
 
   full_data_df %>% 
-    group_by(Tag) %>% 
+    group_by(tag_app) %>% 
     n_groups()
   
   
   
 tag_max <- full_data_df %>% 
-  group_by(Tag) %>% 
+  group_by(tag_app) %>% 
   summarise(max_1 = max(D1_p, na.rm= TRUE),
     max_2 = max(D2_p, na.rm= TRUE), 
     max_3 = max(D3_p, na.rm= TRUE), 
     max_6 = max(D6_p, na.rm= TRUE),
     max_7 = max(D7_p, na.rm= TRUE), 
     el = first(el))%>% 
-  relocate(Tag, el)
+  relocate(tag_app, el)
 
 tag_mean <- full_data_df %>% 
-  group_by(Tag) %>% 
+  group_by(tag_app) %>% 
   summarise(mean_1 = mean(D1_p, na.rm= TRUE),
     mean_2 = mean(D2_p, na.rm= TRUE), 
     mean_3 = mean(D3_p, na.rm= TRUE), 
     mean_6 = mean(D6_p, na.rm= TRUE),
     mean_7 = mean(D7_p, na.rm= TRUE), 
     el = first(el))%>% 
-  relocate(Tag, el)
+  relocate(tag_app, el)
   
 tag_sd <- full_data_df %>% 
-  group_by(Tag) %>% 
+  group_by(tag_app) %>% 
   summarise(sd_1 = sd(D1_p, na.rm= TRUE),
     sd_2 = sd(D2_p, na.rm= TRUE), 
     sd_3 = sd(D3_p, na.rm= TRUE), 
     sd_6 = sd(D6_p, na.rm= TRUE),
     sd_7 = sd(D7_p, na.rm= TRUE), 
     el = first(el))%>% 
-  relocate(Tag, el)
+  relocate(tag_app, el)
   
 tag_gini<- full_data_df %>% 
-  group_by(Tag) %>% 
+  group_by(tag_app) %>% 
   summarise(gini_1 = Gini(D1_p, na.rm= TRUE),
     gini_2 = Gini(D2_p, na.rm= TRUE), 
     gini_3 = Gini(D3_p, na.rm= TRUE), 
     gini_6 = Gini(D6_p, na.rm= TRUE),
     gini_7 = Gini(D7_p, na.rm= TRUE), 
     el = first(el))%>% 
-  relocate(Tag, el)
+  relocate(tag_app, el)
   
 tag_df <- bind_cols(tag_max, tag_mean, tag_gini, tag_sd, .name_repair = "minimal") 
 tag_df <- tag_df[!duplicated(names(tag_df))]
@@ -974,7 +988,7 @@ tag_df <- tag_df[!duplicated(names(tag_df))]
 # return ####
 
 return(list(
-  tags_complete = tags_complete,
+  tags_appended = tags_appended,
   full_data_df = full_data_df,
   e_df = e_df,
   max_value_df = max_value_df,
