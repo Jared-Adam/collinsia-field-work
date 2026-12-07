@@ -8,7 +8,6 @@ library(DescTools)
 final_cp
 max_value_df
 e_df
-tags_complete
 full_data_df
 tag_df
 qid_df
