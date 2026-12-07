@@ -2,6 +2,8 @@
 # Dec 2026
 
 # First run 'cp_observation-cleaning.R'
+# Note: So far this script just inspects full_data_df. Should do this for the
+# other dataframes too.
 
 # 1. Load packages ####
 library(tidyverse)
