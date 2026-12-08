@@ -94,11 +94,45 @@ full_data_df |>
   group_by(tag_app) |>
   count() |>
   filter(n == 1)
+
 # Looks like there are 41 plants with only 1 non-NA value for FlC.
 # This could just mean that those plants died after the first sampling
 # But worth digging into this a little more
 
+# Also check out number of non-NA FlC for each tag
+full_data_df |>
+  filter(!is.na(FlC)) |>
+  count(tag_app) |>
+  count(n)
+# 3 tags with 5 non-NA FlC and 1 tag with 7 non-NA FlC
 
+# Try diving down to the plant level
+full_data_df |> 
+  filter(tag_app %in% sample(unique(tag_app), size = 81)) |>
+  ggplot(aes(x=Date, y=FlC, group = tag_app)) +
+  geom_point() +
+  geom_line() +
+  facet_wrap(~ tag_app)
+
+# Check out one problematic tag: 458.464
+full_data_df |>
+  filter(tag_app == "458.464") |>
+  select(Date, FlC)
+# Ah, there are rows with duplicate dates... both real values and NAs
+# Let's look at all the data for this plant:
+full_data_df |>
+  filter(tag_app == "458.464") |>
+  arrange(Date)
+# Some rows with all NA data. That's good that real data aren't spread across
+# multiple rows from the same date. This suggests that the wrangling and clean
+# up code may have produced duplicate rows filled with NAs.
+
+# How widespread is this problem? How many duplicate date-tag combos?
+full_data_df |>
+  count(tag_app, Date) |>
+  count(n)
+# Most tag-date combos appear in just one row, which is good.
+# But 45 date-tag combos appear twice and many others appear more times.
 
 # 8. Does change in damage through time make sense
 # total damage first
