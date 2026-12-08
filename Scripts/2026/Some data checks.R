@@ -142,7 +142,7 @@ full_data_df |>
     dtot = D1_p + D2_p + D3_p + D6_p + D7_p
   ) |>
   ggplot(aes(x=Date, y=dtot, group = tag_app)) +
-  #geom_point(alpha = 0.6) +
+  geom_point(alpha = 0.6) +
   geom_line(alpha = 0.6) +
   facet_grid(loc ~ band) +
   scale_y_sqrt() # Plot y on sqrt scale to make it easier to see
@@ -151,4 +151,13 @@ full_data_df |>
 # I see one spot in MC band 3 where a line looks like it should connect pairs of
 # points, but it doesn't. All had high damage. 
 
-
+# Dive down to plant scale
+full_data_df |> 
+  filter(tag_app %in% sample(unique(tag_app), size = 81)) |>
+  mutate(
+    dtot = D1_p + D2_p + D3_p + D6_p + D7_p
+  ) |>
+  ggplot(aes(x=Date, y=dtot, group = tag_app)) +
+  geom_point() +
+  geom_line() +
+  facet_wrap(~ tag_app)
