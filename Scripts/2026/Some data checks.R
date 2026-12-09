@@ -60,6 +60,46 @@ full_data_df |> group_by(tag_app) |> summarize(
 # Most have 15, which is perfect
 # Should double check: 2 quads have 14 plants, 1 has 13, and 1 has 11
 
+# CHECK for those > 15
+full_data_df %>% 
+  group_by(tag_app) %>% 
+  summarise(qid = first(qid)) %>% 
+  group_by(qid) %>% 
+  count() %>% 
+  filter(n>15)
+
+# It seems we sampled 16 plants in this Q each time 
+full_data_df %>% 
+  filter(qid == 609) %>% 
+  group_by(tag_app) %>% 
+  count()
+
+# CHECK for those < 15
+full_data_df %>% 
+  group_by(tag_app) %>% 
+  summarise(qid = first(qid)) %>% 
+  group_by(qid) %>% 
+  count() %>% 
+  filter(n<15)
+
+# HR B 4
+full_data_df %>% 
+  filter(qid == 639) %>% 
+  group_by(tag_app) %>% 
+  count()
+
+# MC B 1
+full_data_df %>% 
+  filter(qid == 898) %>% 
+  group_by(tag_app) %>% 
+  count()
+
+# MC B 1
+full_data_df %>% 
+  filter(qid == 914) %>% 
+  group_by(tag_app) %>% 
+  count()
+
 
 # 6. Examine the ranges of numeric variables ####
 hist(full_data_df$el)

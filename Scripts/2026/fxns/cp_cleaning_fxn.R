@@ -761,6 +761,52 @@ tag_intermed_df %>%
   filter(nn > 1)
   
   
+tag_intermed_df |>
+  filter(tag_app == "838.231") |>
+  arrange(Date)
+
+tag_intermed_df |>
+  filter(tag_app == "94.161") |>
+  arrange(Date)
+  
+  
+full_data_df |>
+  filter(tag_app == "838.231") |>
+  arrange(Date)
+
+full_data_df |>
+  filter(tag_app == "94.161") |>
+  arrange(Date)
+  
+  
+  tag_intermed_df %>% 
+    filter(qid == 838) %>% 
+    group_by(Date) %>% 
+    count()
+  
+   tag_intermed_df %>% 
+    filter(qid == 94) %>% 
+    group_by(Date) %>% 
+    count()
+
+
+  full_data_df %>% 
+    filter(qid == 838) %>% 
+    group_by(Date) %>% 
+    count()
+  
+   full_data_df %>% 
+    filter(qid == 94) %>% 
+    group_by(Date) %>% 
+    count()
+
+tag_intermed_df %>% 
+  filter(band == 1) %>% 
+  group_by(qid) %>% 
+  count()
+
+
+
 
   
 tags_complete <- tag_intermed_df %>%
@@ -846,6 +892,19 @@ full_data_df %>%
 full_data_df %>% 
   group_by(qid) %>% 
   distinct()
+  
+
+# check individual breaks 
+
+full_data_df |>
+  filter(tag_app == "838.231") |>
+  arrange(Date)
+
+full_data_df |>
+  filter(tag_app == "94.161") |>
+  arrange(Date)
+  
+  
   
   
   # qid level joining of mean, max, sd, and gini 
@@ -1147,7 +1206,6 @@ qid_dmg_long_gini <- full_data_df %>%
 # return ####
 
 return(list(
-  tags_appended = tags_appended,
   full_data_df = full_data_df,
   e_df = e_df,
   max_value_df = max_value_df,
