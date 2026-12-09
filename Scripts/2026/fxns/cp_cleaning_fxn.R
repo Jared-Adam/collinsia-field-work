@@ -712,52 +712,120 @@ tag_revised_df <- cleaned_df  %>%
 #   arrange(qid) %>% 
 # write.csv("MASTER_broken_tags.csv", row.names = FALSE)
 
-# completing the df
-
-tags_complete <- tag_revised_df %>% 
-  mutate(row_id = row_number(), .by = c(Date, qid)) %>% 
-  relocate(row_id) %>% 
-  group_by(Date, qid) %>% 
-  complete(row_id = 1:15) %>% 
-  ungroup()%>%  
-  group_by(Date, qid) %>% 
-  fill(Tag, loc, band, el, rep, .direction = 'down') %>% 
+  
+  
+  
+tag_revised_df %>%
   ungroup() %>% 
-  select(-row_id) %>% 
-  group_by(loc, qid, Tag, rep, band, el) %>% 
-  complete(Date) %>% 
-  filter(D1_p < 400 | is.na(D1_p))
+  mutate(tag_app = paste(qid, Tag, sep= ".")) %>% 
+  relocate(tag_app, .after = qid) %>% 
+  select(-Tag) %>% 
+  # distinct(tag_app, Date, .keep_all = TRUE) %>% # this will remove a dup, but I cannot remove all yet
+  count(tag_app, Date) %>% 
+  count(n)   
+  
+tag_revised_df %>%
+  ungroup() %>% 
+  mutate(tag_app = paste(qid, Tag, sep= ".")) %>% 
+  relocate(tag_app, .after = qid) %>% 
+  select(-Tag) %>% 
+  group_by(tag_app, Date) %>% 
+  filter(n() >1) 
+  
 
+tag_intermed_df <- tag_revised_df %>%
+  ungroup() %>% 
+  mutate(tag_app = paste(qid, Tag, sep= ".")) %>% 
+  relocate(tag_app, .after = qid) %>% 
+  select(-Tag) %>%
+  mutate(tag_app = case_when(tag_app == "609.649" & Date == "2026-05-14" & D1_p == 32.8 ~ "609.1",
+    tag_app == "609.649" & Date == "2026-06-03" & D1_p == 13.63 ~ "609.1",
+    tag_app == "609.649" & Date == "2026-06-25" & D1_p == 20.2 ~ "609.1",
+    tag_app == "88.19" & Date == "2026-06-15" & D2_p == 0 ~ "88.29",
+    tag_app == "319.352" & Date == "2026-05-28" & D1_p == 3.63 ~ "319.353",
+    .default = tag_app)) %>% 
+  distinct(tag_app, Date, .keep_all = TRUE) 
+  # group_by(tag_app, Date) %>% 
+  # filter(n() >1) 
+  # print(n = Inf) %>% 
+  # write.csv(file = "early_dups.csv", row.names = FALSE)
+
+tag_intermed_df %>% 
+  group_by(tag_app, Date) %>% 
+  filter(n() >1) 
+  
+tag_intermed_df %>% 
+  group_by(qid, Date) %>% 
+  count(qid, Date) %>% 
+  count(n) %>% 
+  filter(nn > 1)
+  
+  
+
+  
+tags_complete <- tag_intermed_df %>%
+  ungroup() %>% 
+  group_by(qid) %>% 
+  complete(Date, tag_app) %>% 
+  ungroup() %>% 
+  fill(loc, band, el, rep, .direction = 'down') 
+
+# Calculate what the total rows SHOULD be
+expected_rows <- tag_intermed_df %>%
+  distinct(Date, qid) %>%
+  left_join(
+    tag_intermed_df %>% distinct(qid, tag_app) %>% count(qid, name = "num_tags"),
+    by = "qid"
+  ) %>%
+  summarise(total = sum(num_tags)) %>%
+  pull(total)
+
+# Check if your completed data frame matches that exact number
+nrow(tags_complete) == expected_rows
+
+  
+  
+  
+  
+  
+# BUSTED - NO USE
+# # completing the df
+
+# tags_complete <- tag_revised_df %>% 
+#   mutate(row_id = row_number(), .by = c(Date, qid)) %>% 
+#   relocate(row_id) %>% 
+#   group_by(Date, qid) %>% 
+#   complete(row_id = 1:15) %>% 
+#   ungroup()%>%  
+#   group_by(Date, qid) %>% 
+#   fill(Tag, loc, band, el, rep, .direction = 'down') %>% 
+#   ungroup() %>% 
+#   select(-row_id) %>% 
+#   group_by(loc, qid, Tag, rep, band, el) %>% 
+#   complete(Date) %>% 
+#   filter(D1_p < 400 | is.na(D1_p))
+
+# tags_complete %>% 
+#   ungroup() %>% 
+#   count(Tag, Date) %>% 
+#   count(n)
+  
+  
+  
+  
+  
 colnames(tags_complete)
 
 final_cp <- tags_complete %>% 
   select(-c("id", "test", "test_ok", "test_pieces", "test_remainder", "d6_splitter", "d6_splitter_ok", "d6_splitter_pieces", "d6_splitter_remainder",
     "d7_splitter", "d7_splitter_ok", "d7_splitter_pieces", "d7_splitter_remainder", "EFN.score")) %>% 
-  relocate(Date, loc, , band, qid, Tag, rep, el, el_band)
+  relocate(Date, loc, , band, qid, tag_app, rep, el, el_band)
 
-
-
-  
-# appending duplicate tags ####
-
-tags_appended <- final_cp %>%
-  ungroup() %>% 
-  mutate(tag_app = paste(qid, Tag, sep= ".")) %>% 
-  relocate(tag_app, .after = qid) %>% 
-  select(-Tag) 
-   
-# check n 
-  tags_appended %>% 
-    group_by(tag_app) %>% 
-   n_groups()
-  
-
-  
   
 # Hierarchy dfs: QID  ####
   
   
-full_data_df <- tags_appended 
+full_data_df <- final_cp 
 
   
 # check that there are 90 quadrats 
@@ -765,6 +833,15 @@ full_data_df <- tags_appended
 full_data_df %>% 
   group_by(qid) %>% 
   n_groups()
+
+full_data_df %>% 
+  group_by(tag_app) %>% 
+  n_groups()
+ 
+full_data_df %>% 
+  ungroup() %>% 
+  count(tag_app, Date) %>% 
+  count(n)
   
 full_data_df %>% 
   group_by(qid) %>% 
