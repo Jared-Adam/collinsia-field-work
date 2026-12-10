@@ -201,11 +201,3 @@ full_data_df |>
   geom_point() +
   geom_line() +
   facet_wrap(~ tag_app)
-
-full_data_df |>
-  filter(tag_app == "838.231") |>
-  arrange(Date)
-
-full_data_df |>
-  filter(tag_app == "94.161") |>
-  arrange(Date)
