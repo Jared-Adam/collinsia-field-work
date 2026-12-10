@@ -745,10 +745,10 @@ tag_intermed_df <- tag_revised_df %>%
     tag_app == "319.352" & Date == "2026-05-28" & D1_p == 3.63 ~ "319.353",
     .default = tag_app)) %>% 
   distinct(tag_app, Date, .keep_all = TRUE) 
-  # group_by(tag_app, Date) %>% 
-  # filter(n() >1) 
-  # print(n = Inf) %>% 
-  # write.csv(file = "early_dups.csv", row.names = FALSE)
+# group_by(tag_app, Date) %>% 
+# filter(n() >1)
+# # print(n = Inf) %>% 
+# write.csv(file = "early_dups.csv", row.names = FALSE)
 
 tag_intermed_df %>% 
   group_by(tag_app, Date) %>% 
@@ -761,53 +761,23 @@ tag_intermed_df %>%
   filter(nn > 1)
   
   
-tag_intermed_df |>
-  filter(tag_app == "838.231") |>
-  arrange(Date)
+# tag_intermed_df |>
+#   filter(tag_app == "838.231") |>
+#   arrange(Date)
 
-tag_intermed_df |>
-  filter(tag_app == "94.161") |>
-  arrange(Date)
+# tag_intermed_df |>
+#   filter(tag_app == "94.161") |>
+#   arrange(Date)
   
   
-full_data_df |>
-  filter(tag_app == "838.231") |>
-  arrange(Date)
+# full_data_df |>
+#   filter(tag_app == "838.231") |>
+#   arrange(Date)
 
-full_data_df |>
-  filter(tag_app == "94.161") |>
-  arrange(Date)
+# full_data_df |>
+#   filter(tag_app == "94.161") |>
+#   arrange(Date)
   
-  
-  tag_intermed_df %>% 
-    filter(qid == 838) %>% 
-    group_by(Date) %>% 
-    count()
-  
-   tag_intermed_df %>% 
-    filter(qid == 94) %>% 
-    group_by(Date) %>% 
-    count()
-
-
-  full_data_df %>% 
-    filter(qid == 838) %>% 
-    group_by(Date) %>% 
-    count()
-  
-   full_data_df %>% 
-    filter(qid == 94) %>% 
-    group_by(Date) %>% 
-    count()
-
-tag_intermed_df %>% 
-  filter(band == 1) %>% 
-  group_by(qid) %>% 
-  count()
-
-
-
-
   
 tags_complete <- tag_intermed_df %>%
   ungroup() %>% 
@@ -867,6 +837,58 @@ final_cp <- tags_complete %>%
     "d7_splitter", "d7_splitter_ok", "d7_splitter_pieces", "d7_splitter_remainder", "EFN.score")) %>% 
   relocate(Date, loc, , band, qid, tag_app, rep, el, el_band)
 
+  
+  
+  
+# Plant height and diameter ####
+
+final_cp %>% 
+  filter(is.na(as.numeric(PH)) & is.na(PH)) %>% 
+  relocate(PH)
+
+final_cp %>% 
+  filter(PH == "na") %>% 
+  relocate(PH)
+  
+final_cp %>% 
+  mutate(PH = case_when(PH == "na" | PH == "NA" ~ NA,
+    .default = PH))  %>% 
+  mutate(PH = as.numeric(PH)) %>% 
+  relocate(PH) %>% 
+  ggplot(aes( x = el, y = PH))+
+  geom_point()
+  
+  
+final_cp %>% 
+  filter(is.na(as.numeric(PD)) & is.na(PD)) %>% 
+  relocate(PD)
+
+final_cp %>% 
+  filter(PD == "na") %>% 
+  relocate(PD)
+
+  
+final_cp %>% 
+  mutate(PD = case_when(PD == "na" | PD == "NA" ~ NA,
+    .default = PD))  %>% 
+  mutate(PD = as.numeric(PD)) %>% 
+  relocate(PD) %>% 
+  ggplot(aes( x = el, y = PD))+
+  geom_point()
+
+  
+full_data_df <- final_cp %>%
+   mutate(PD = case_when(PD == "na" | PD == "NA" ~ NA,
+    .default = PD))  %>% 
+  mutate(PD = as.numeric(PD)) %>%  
+  mutate(PH = case_when(PH == "na" | PH == "NA" ~ NA,
+    .default = PH))  %>% 
+  mutate(PH = as.numeric(PH)) 
+
+ggplot(full_data_df, aes( x = PD, y = PH))+
+  geom_point()
+  
+  
   
 # Hierarchy dfs: QID  ####
   
