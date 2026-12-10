@@ -840,7 +840,7 @@ final_cp <- tags_complete %>%
   
   
   
-# Plant height and diameter ####
+# Plant height and diameter and flower fruit ####
 
 final_cp %>% 
   filter(is.na(as.numeric(PH)) & is.na(PH)) %>% 
@@ -876,24 +876,51 @@ final_cp %>%
   ggplot(aes( x = el, y = PD))+
   geom_point()
 
+final_cp %>% 
+   group_by(FrC) %>% 
+   count() %>% 
+   print(n = Inf)
   
-full_data_df <- final_cp %>%
+final_cp %>% 
+   filter(FrC == "`")
+
+pheno_clean_df <- final_cp %>%
    mutate(PD = case_when(PD == "na" | PD == "NA" ~ NA,
     .default = PD))  %>% 
   mutate(PD = as.numeric(PD)) %>%  
   mutate(PH = case_when(PH == "na" | PH == "NA" ~ NA,
     .default = PH))  %>% 
-  mutate(PH = as.numeric(PH)) 
+  mutate(PH = as.numeric(PH)) %>% 
+  mutate(FrC = case_when(FrC == "`" ~ "0",
+    .default = FrC)) %>% 
+  mutate(FrC = as.numeric(FrC))
 
-ggplot(full_data_df, aes( x = PD, y = PH))+
+ggplot(pheno_clean_df, aes( x = PD, y = PH))+
   geom_point()
   
+ggplot(pheno_clean_df, aes( x = FrC, y = FlC))+
+  geom_point()
   
+# completing the NAs across all rows #####
   
+# last step in cleaning. There are missing rows (D1_p = NA) that need to be NA across the whole row 
+  
+
+
+full_data_df <- pheno_clean_df %>% 
+  mutate(across(11:20, as.numeric))%>% 
+  filter(is.na(D1_p)) %>% 
+  filter(!is.na(D2_p)) %>%
+  mutate(across(c(10:20), ~ if_else(is.na(D1_p), NA_real_,. )))
+
+
+  
+
+
 # Hierarchy dfs: QID  ####
   
   
-full_data_df <- final_cp 
+full_data_df 
 
   
 # check that there are 90 quadrats 
