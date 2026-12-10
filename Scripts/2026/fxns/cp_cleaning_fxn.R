@@ -338,6 +338,8 @@ cleaned_df <- appended_el %>%
     .default = 0)) %>%
   mutate(D1_p = case_when(D1_p == 'na' ~ NA,
     .default = D1_p)) %>% 
+  mutate(missing_binary = case_when(is.na(D1_p) & FrC == "0" & FlC == "0" & PH == "0" & PD == "0" ~ 1, # 12-10-26
+    .default = 0)) %>% 
   mutate(alive_binary = case_when(PH > 0 ~ 1,
     .default = 0)) %>% 
   mutate_at(8:12, as.numeric) 
@@ -840,7 +842,7 @@ final_cp <- tags_complete %>%
   
   
   
-# Plant height and diameter ####
+# Plant height and diameter and flower fruit ####
 
 final_cp %>% 
   filter(is.na(as.numeric(PH)) & is.na(PH)) %>% 
@@ -876,24 +878,73 @@ final_cp %>%
   ggplot(aes( x = el, y = PD))+
   geom_point()
 
+final_cp %>% 
+   group_by(FrC) %>% 
+   count() %>% 
+   print(n = Inf)
   
-full_data_df <- final_cp %>%
+final_cp %>% 
+   filter(FrC == "`")
+
+pheno_clean_df <- final_cp %>%
    mutate(PD = case_when(PD == "na" | PD == "NA" ~ NA,
     .default = PD))  %>% 
   mutate(PD = as.numeric(PD)) %>%  
   mutate(PH = case_when(PH == "na" | PH == "NA" ~ NA,
     .default = PH))  %>% 
-  mutate(PH = as.numeric(PH)) 
+  mutate(PH = as.numeric(PH)) %>% 
+  mutate(FrC = case_when(FrC == "`" ~ "0",
+    .default = FrC)) %>% 
+  mutate(FrC = as.numeric(FrC))
 
-ggplot(full_data_df, aes( x = PD, y = PH))+
+ggplot(pheno_clean_df, aes( x = PD, y = PH))+
   geom_point()
   
+ggplot(pheno_clean_df, aes( x = FrC, y = FlC))+
+  geom_point()
   
+# completing the NAs across all rows #####
   
+# last step in cleaning. There are missing rows (D1_p = NA) that need to be NA across the whole row 
+  ss
+
+
+#  pheno_clean_df %>% 
+#   # mutate(across(11:20, as.numeric)) %>% 
+#   filter(is.na(D1_p)) %>% 
+#   filter(!is.na(D2_p)) %>%
+#   mutate(across(c(10:13), ~ if_else(is.na(D1_p), NA_real_,. ))) %>% 
+#   mutate(across(c(14:20), ~ if_else(is.na(D1_p), NA_real_,. ))) 
+
+# pheno_clean_df %>% 
+#   mutate(across(c(14:20), ~ na_if(as.character(.x), "na"))) %>% 
+#   distinct(Dn1) %>% 
+#   print(n = Inf)
+  
+
+full_data_df <- pheno_clean_df %>% 
+  relocate(D6_ct, D7_ct, .after = Dn7) %>% 
+  select(-c(D6_c.p, D7_c.p)) %>% 
+  mutate(D6_ct = case_when(D6_ct == "1.1.1" ~ "1", 
+    D6_ct == "" ~ "0",
+    .default = D6_ct)) %>% 
+  mutate(across(c(14:20), ~ na_if(as.character(.x), "na"))) %>% 
+  mutate(across(c(Dn1, Dn2, Dn3, Dn6, Dn7), 
+    ~ str_replace_all(.x, "\\.", ",") %>%
+    str_replace_all(",", ""))) %>% 
+  mutate(across(14:20, as.numeric)) %>% 
+  # filter(is.na(D1_p)) %>% 
+  # filter(!is.na(D2_p)) %>%
+  mutate(across(c(10:20), ~ if_else(is.na(D1_p), NA_real_,. )))  
+  # filter(missing_binary == 1) %>% 
+  # print(n = Inf)
+
+
+
 # Hierarchy dfs: QID  ####
   
   
-full_data_df <- final_cp 
+full_data_df 
 
   
 # check that there are 90 quadrats 
