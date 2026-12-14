@@ -174,7 +174,7 @@ tag_max_of_total <- full_data_df %>%
 #     loc = first(loc))
   
 
-tag_total_avg_gini_df <- bind_cols(tag_avg_of_total, tag_max_of_total, tag_gini_of_total, .name_repair = "minimal") 
+tag_total_avg_gini_df <- bind_cols(tag_avg_of_total, tag_max_of_total, .name_repair = "minimal") 
 tag_total_avg_gini_df <- tag_total_avg_gini_df[!duplicated(names(tag_total_avg_gini_df))]
 tag_total_avg_gini_df <- tag_total_avg_gini_df %>% 
   relocate(tag_app, el, loc)
@@ -202,7 +202,42 @@ qid_dmg_long_gini <- full_data_df %>%
   summarise(gini = Gini(per, na.rm = TRUE), 
     el = first(el))
   
+# QID fruit and flowers ####
 
+qid_fitness_fecundity <-  full_data_df %>% 
+  relocate(FrC, FlC, .after = el_band) %>% 
+  group_by(qid) %>%
+  mutate(total_Fr = sum(FrC, na.rm = TRUE),
+    total_Fl = sum(FlC, na.rm = TRUE)) %>% 
+  summarise(max_Fr = max(FrC, na.rm = TRUE), 
+    max_Fl = max(FlC, na.rm = TRUE),
+    max_Fr_total = max(total_Fr, na.rm = TRUE),
+    max_Fl_total = max(total_Fl, na.rm = TRUE),
+    max_PH = max(PH, na.rm = TRUE),
+    max_PD = max(PD, na.rm = TRUE),
+    mean_PH = mean(PH, na.rm = TRUE), 
+    mean_PD = mean(PD, na.rm = TRUE), 
+    el = first(el)) %>% 
+  relocate(qid, el)
+
+
+# TAG fruit and flowers ####
+tag_fitness_fecundity <- full_data_df %>% 
+  relocate(FrC, FlC, .after = el_band) %>% 
+  group_by(tag_app) %>%
+  mutate(total_Fr = sum(FrC, na.rm = TRUE),
+    total_Fl = sum(FlC, na.rm = TRUE)) %>% 
+  summarise(max_Fr = max(FrC, na.rm = TRUE), 
+    max_Fl = max(FlC, na.rm = TRUE),
+    max_Fr_total = max(total_Fr, na.rm = TRUE),
+    max_Fl_total = max(total_Fl, na.rm = TRUE),
+    max_PH = max(PH, na.rm = TRUE),
+    max_PD = max(PD, na.rm = TRUE),
+    mean_PH = mean(PH, na.rm = TRUE), 
+    mean_PD = mean(PD, na.rm = TRUE), 
+    el = first(el)) %>% 
+  relocate(tag_app, el)
+  
 
 
 
@@ -212,6 +247,8 @@ return(list(
   tag_dmg_long_gini = tag_dmg_long_gini,
   qid_dmg_long_gini = qid_dmg_long_gini,
   tag_total_avg_gini_df = tag_total_avg_gini_df,
-  qid_total_avg_gini_df = qid_total_avg_gini_df))
+  qid_total_avg_gini_df = qid_total_avg_gini_df,
+  qid_fitness_fecundity = qid_fitness_fecundity,
+  tag_fitness_fecundity = tag_fitness_fecundity))
 
 }
