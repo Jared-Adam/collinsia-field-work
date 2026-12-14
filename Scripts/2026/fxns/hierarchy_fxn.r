@@ -11,44 +11,48 @@ full_data_df
 qid_max <- full_data_df %>% 
   group_by(qid) %>% 
   mutate(total = D1_p + D2_p + D3_p + D6_p + D7_p) %>% 
-  summarise(max_1 = max(D1_p, na.rm= TRUE),
-    max_2 = max(D2_p, na.rm= TRUE), 
-    max_3 = max(D3_p, na.rm= TRUE), 
-    max_6 = max(D6_p, na.rm= TRUE),
-    max_7 = max(D7_p, na.rm= TRUE),
-    max_total = max(total, na.rm  = TRUE),
-    el = first(el))%>% 
-  relocate(qid, el)
+  summarise(max_d1 = max(D1_p, na.rm= TRUE),
+    max_d2 = max(D2_p, na.rm= TRUE), 
+    max_d3 = max(D3_p, na.rm= TRUE), 
+    max_d6 = max(D6_p, na.rm= TRUE),
+    max_d7 = max(D7_p, na.rm= TRUE),
+    max_d.total = max(total, na.rm  = TRUE),
+    el = first(el),
+    loc = first(loc))%>% 
+  relocate(loc, qid, el)
 
 qid_mean <- full_data_df %>% 
   group_by(qid) %>% 
-  summarise(mean_1 = mean(D1_p, na.rm= TRUE),
-    mean_2 = mean(D2_p, na.rm= TRUE), 
-    mean_3 = mean(D3_p, na.rm= TRUE), 
-    mean_6 = mean(D6_p, na.rm= TRUE),
-    mean_7 = mean(D7_p, na.rm= TRUE), 
-    el = first(el))%>% 
-  relocate(qid, el)
+  summarise(mean_d1 = mean(D1_p, na.rm= TRUE),
+    mean_d2 = mean(D2_p, na.rm= TRUE), 
+    mean_d3 = mean(D3_p, na.rm= TRUE), 
+    mean_d6 = mean(D6_p, na.rm= TRUE),
+    mean_d7 = mean(D7_p, na.rm= TRUE), 
+    el = first(el),
+    loc = first(loc))%>% 
+  relocate(loc, qid, el)
   
 qid_sd <- full_data_df %>% 
   group_by(qid) %>% 
-  summarise(sd_1 = sd(D1_p, na.rm= TRUE),
-    sd_2 = sd(D2_p, na.rm= TRUE), 
-    sd_3 = sd(D3_p, na.rm= TRUE), 
-    sd_6 = sd(D6_p, na.rm= TRUE),
-    sd_7 = sd(D7_p, na.rm= TRUE), 
-    el = first(el))%>% 
-  relocate(qid, el)
+  summarise(sd_d1 = sd(D1_p, na.rm= TRUE),
+    sd_d2 = sd(D2_p, na.rm= TRUE), 
+    sd_d3 = sd(D3_p, na.rm= TRUE), 
+    sd_d6 = sd(D6_p, na.rm= TRUE),
+    sd_d7 = sd(D7_p, na.rm= TRUE), 
+    el = first(el),
+    loc = first(loc))%>% 
+  relocate(loc, qid, el)
   
 qid_gini<- full_data_df %>% 
   group_by(qid) %>% 
-  summarise(gini_1 = Gini(D1_p, na.rm= TRUE),
-    gini_2 = Gini(D2_p, na.rm= TRUE), 
-    gini_3 = Gini(D3_p, na.rm= TRUE), 
-    gini_6 = Gini(D6_p, na.rm= TRUE),
-    gini_7 = Gini(D7_p, na.rm= TRUE), 
-    el = first(el))%>% 
-  relocate(qid, el)
+  summarise(gini_d1 = Gini(D1_p, na.rm= TRUE),
+    gini_d2 = Gini(D2_p, na.rm= TRUE), 
+    gini_d3 = Gini(D3_p, na.rm= TRUE), 
+    gini_d6 = Gini(D6_p, na.rm= TRUE),
+    gini_d7 = Gini(D7_p, na.rm= TRUE), 
+    el = first(el),
+    loc = first(loc))%>% 
+  relocate(loc, qid, el)
   
 qid_summary_df <- bind_cols(qid_max, qid_mean, qid_gini, qid_sd, .name_repair = "minimal") 
 qid_summary_df <- qid_summary_df[!duplicated(names(qid_summary_df))]
@@ -81,12 +85,6 @@ qid_gini_of_total <- full_data_df %>%
     el = first(el),
     loc = first(loc))
   
-
-qid_total_avg_gini_df <- bind_cols(qid_avg_of_total, qid_gini_of_avg, qid_max_of_total, qid_gini_of_total, .name_repair = "minimal") 
-qid_total_avg_gini_df <- qid_total_avg_gini_df[!duplicated(names(qid_total_avg_gini_df))]
-qid_total_avg_gini_df <- qid_total_avg_gini_df %>% 
-  relocate(qid, el, loc)
-  
   
 # Hierarchy dfs: TAG  ####
 
@@ -102,34 +100,37 @@ qid_total_avg_gini_df <- qid_total_avg_gini_df %>%
 tag_max <- full_data_df %>% 
   group_by(tag_app) %>% 
   mutate(total = D1_p + D2_p + D3_p + D6_p + D7_p) %>% 
-  summarise(max_1 = max(D1_p, na.rm= TRUE),
-    max_2 = max(D2_p, na.rm= TRUE), 
-    max_3 = max(D3_p, na.rm= TRUE), 
-    max_6 = max(D6_p, na.rm= TRUE),
-    max_7 = max(D7_p, na.rm= TRUE),
-    max_total = max(total, na.rm = TRUE), 
-    el = first(el))%>% 
-  relocate(tag_app, el)
+  summarise(max_d1 = max(D1_p, na.rm= TRUE),
+    max_d2 = max(D2_p, na.rm= TRUE), 
+    max_d3 = max(D3_p, na.rm= TRUE), 
+    max_d6 = max(D6_p, na.rm= TRUE),
+    max_d7 = max(D7_p, na.rm= TRUE),
+    max_d.total = max(total, na.rm = TRUE), 
+    el = first(el),
+    loc = first(loc))%>% 
+  relocate(loc, tag_app, el)
 
 tag_mean <- full_data_df %>% 
   group_by(tag_app) %>% 
-  summarise(mean_1 = mean(D1_p, na.rm= TRUE),
-    mean_2 = mean(D2_p, na.rm= TRUE), 
-    mean_3 = mean(D3_p, na.rm= TRUE), 
-    mean_6 = mean(D6_p, na.rm= TRUE),
-    mean_7 = mean(D7_p, na.rm= TRUE), 
-    el = first(el))%>% 
-  relocate(tag_app, el)
+  summarise(mean_d1 = mean(D1_p, na.rm= TRUE),
+    mean_d2 = mean(D2_p, na.rm= TRUE), 
+    mean_d3 = mean(D3_p, na.rm= TRUE), 
+    mean_d6 = mean(D6_p, na.rm= TRUE),
+    mean_d7 = mean(D7_p, na.rm= TRUE), 
+    el = first(el),
+    loc = first(loc))%>% 
+  relocate(loc, tag_app, el)
   
 tag_sd <- full_data_df %>% 
   group_by(tag_app) %>% 
-  summarise(sd_1 = sd(D1_p, na.rm= TRUE),
-    sd_2 = sd(D2_p, na.rm= TRUE), 
-    sd_3 = sd(D3_p, na.rm= TRUE), 
-    sd_6 = sd(D6_p, na.rm= TRUE),
-    sd_7 = sd(D7_p, na.rm= TRUE), 
-    el = first(el))%>% 
-  relocate(tag_app, el)
+  summarise(sd_d1 = sd(D1_p, na.rm= TRUE),
+    sd_d2 = sd(D2_p, na.rm= TRUE), 
+    sd_d3 = sd(D3_p, na.rm= TRUE), 
+    sd_d6 = sd(D6_p, na.rm= TRUE),
+    sd_d7 = sd(D7_p, na.rm= TRUE), 
+    el = first(el),
+    loc = first(loc))%>% 
+  relocate(loc, tag_app, el)
   
 # tag_gini<- full_data_df %>% 
 #   group_by(tag_app) %>% 
@@ -140,10 +141,6 @@ tag_sd <- full_data_df %>%
 #     gini_7 = Gini(D7_p, na.rm= TRUE), 
 #     el = first(el))%>% 
 #   relocate(tag_app, el)
-  
-tag_summary_df <- bind_cols(tag_max, tag_mean, tag_sd, .name_repair = "minimal") 
-tag_summary_df <- tag_summary_df[!duplicated(names(tag_summary_df))]
-
   
 tag_avg_of_total <- full_data_df %>% 
   group_by(tag_app) %>% 
@@ -215,10 +212,16 @@ qid_fitness_fecundity <-  full_data_df %>%
     max_Fl_total = max(total_Fl, na.rm = TRUE),
     max_PH = max(PH, na.rm = TRUE),
     max_PD = max(PD, na.rm = TRUE),
+    mean_Fr = mean(FrC, na.rm = TRUE),
+    mean_Fl = mean(FlC, na.rm = TRUE),
     mean_PH = mean(PH, na.rm = TRUE), 
     mean_PD = mean(PD, na.rm = TRUE), 
-    el = first(el)) %>% 
-  relocate(qid, el)
+    el = first(el),
+    loc = first(loc)) %>% 
+  relocate(loc, qid, el)
+  
+qid_summary_df <- bind_cols(qid_fitness_fecundity, qid_max, qid_mean, qid_gini, qid_sd, .name_repair = "minimal") 
+qid_summary_df <- qid_summary_df[!duplicated(names(qid_summary_df))]
 
 
 # TAG fruit and flowers ####
@@ -231,13 +234,27 @@ tag_fitness_fecundity <- full_data_df %>%
     max_Fl = max(FlC, na.rm = TRUE),
     max_Fr_total = max(total_Fr, na.rm = TRUE),
     max_Fl_total = max(total_Fl, na.rm = TRUE),
+    mean_Fr = mean(FrC, na.rm = TRUE), 
+    mean_Fl = mean(FlC, na.rm = TRUE),
     max_PH = max(PH, na.rm = TRUE),
     max_PD = max(PD, na.rm = TRUE),
     mean_PH = mean(PH, na.rm = TRUE), 
     mean_PD = mean(PD, na.rm = TRUE), 
-    el = first(el)) %>% 
-  relocate(tag_app, el)
+    el = first(el),
+    loc = first(loc)) %>% 
+  relocate(loc, tag_app, el)
   
+tag_summary_df <- bind_cols(tag_fitness_fecundity, tag_max, tag_mean, tag_sd, .name_repair = "minimal") 
+tag_summary_df <- tag_summary_df[!duplicated(names(tag_summary_df))]
+
+max(tag_fitness_fecundity$max_Fr)
+full_data_df %>% 
+  slice_max(FrC, n = 5)
+
+
+
+  
+
 
 
 
