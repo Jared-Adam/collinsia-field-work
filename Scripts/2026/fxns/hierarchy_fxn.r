@@ -112,7 +112,9 @@ tag_max <- full_data_df %>%
     max_d7 = max(D7_p, na.rm= TRUE),
     max_d.total = max(total, na.rm = TRUE), 
     el = first(el),
-    loc = first(loc))%>% 
+    loc = first(loc), 
+    band = first(band), 
+    qid = first(qid))%>% 
   relocate(loc, tag_app, el)
 
 tag_mean <- full_data_df %>% 
@@ -123,7 +125,9 @@ tag_mean <- full_data_df %>%
     mean_d6 = mean(D6_p, na.rm= TRUE),
     mean_d7 = mean(D7_p, na.rm= TRUE), 
     el = first(el),
-    loc = first(loc))%>% 
+    loc = first(loc), 
+    band = first(band), 
+    qid = first(qid))%>% 
   relocate(loc, tag_app, el)
   
 tag_sd <- full_data_df %>% 
@@ -134,7 +138,9 @@ tag_sd <- full_data_df %>%
     sd_d6 = sd(D6_p, na.rm= TRUE),
     sd_d7 = sd(D7_p, na.rm= TRUE), 
     el = first(el),
-    loc = first(loc))%>% 
+    loc = first(loc), 
+    band = first(band), 
+    qid = first(qid))%>% 
   relocate(loc, tag_app, el)
   
 # tag_gini<- full_data_df %>% 
@@ -246,8 +252,10 @@ tag_fitness_fecundity <- full_data_df %>%
     mean_PH = mean(PH, na.rm = TRUE), 
     mean_PD = mean(PD, na.rm = TRUE), 
     el = first(el),
-    loc = first(loc)) %>% 
-  relocate(loc, tag_app, el)
+    loc = first(loc), 
+    band = first(band), 
+    qid = first(qid)) %>% 
+  relocate(loc, tag_app, el, band, qid)
   
 tag_summary_df <- bind_cols(tag_fitness_fecundity, tag_max, tag_mean, tag_sd, .name_repair = "minimal") 
 tag_summary_df <- tag_summary_df[!duplicated(names(tag_summary_df))]
