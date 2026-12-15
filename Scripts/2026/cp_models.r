@@ -25,9 +25,9 @@ model_df %>%
 install_cmdstan()
 # change this to location 
 m1 <- brm(bf(
-  beta_dmg ~ s(el) + (1|band) + (1|qid),
-  phi ~ s(el) + (1|band) + (1|qid),
-  zi ~ s(el) + (1|band) + (1|qid)
+  beta_dmg ~ s(el) + (1|loc) + (1|qid),
+  phi ~ s(el) + (1|loc) + (1|qid),
+  zi ~ s(el) + (1|loc) + (1|qid)
 ), 
 data = model_df, family = zero_inflated_beta, 
 cores = 6, chains = 6, iter = 2000, warmup = 1000,
@@ -44,9 +44,33 @@ plot(conditional_effects(m1, dpar = "zi"))
 # need to make a new df with data we want predict for 
 new_df <- data.frame(
   el = c(1600, 2200, 2800),
-  band = NA, 
-  qid = NA
+  qid = NA, 
+  loc = NA
 )
 
-new_df <- new_df %>% 
-  mutate(posterior_predict())
+pp <- posterior_predict(m1, newdata = new_df, allow_new_levels = TRUE)
+
+pred_df <- cbind(
+  new_df,
+  as.data.frame(posterior_summary(pp, probs = c(0.025, 0.975)))
+)
+
+ggplot(pred_df, aes(x = el, y = Estimate)) +
+  geom_ribbon(aes(ymin = Q2.5, ymax = Q97.5), alpha = 0.25) +
+  geom_line()
+
+as.tibble(pp) %>% 
+  rename('low' = V1, 
+    'mid' = V2, 
+    'high' = V3) %>% 
+  pivot_longer(cols = c('low', 'mid', 'high'),
+    names_to = "el", 
+    values_to = "pp") %>% 
+  mutate(el = fct_relevel(el, "low", "mid", "high")) %>% 
+  ggplot(aes(x = pp))+
+  facet_grid(~el)+
+  geom_histogram() +
+  theme_bw()+
+  theme(strip.text = element_text(size = 25),
+    axis.text = element_text(size = 24),
+    axis.title = element_text(size = 25))
