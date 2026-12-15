@@ -23,7 +23,8 @@ tag_total_avg_gini_df <- h_dfs$tag_total_avg_gini_df
 tag_dmg_long_gini <- h_dfs$tag_dmg_long_gini
 qid_dmg_long_gini <- h_dfs$qid_dmg_long_gini
 qid_total_avg_gini_df <- h_dfs$qid_total_avg_gini_df
-# add new dfs
+qid_fitness_fecundity <- h_dfs$qid_fitness_fecundity
+tag_fitness_fecundity <- h_dfs$tag_fitness_fecundity
 
 
 

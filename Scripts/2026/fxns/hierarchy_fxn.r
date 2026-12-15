@@ -86,6 +86,11 @@ qid_gini_of_total <- full_data_df %>%
     loc = first(loc))
   
   
+qid_total_avg_gini_df <- bind_cols(qid_avg_of_total, qid_gini_of_avg, qid_max_of_total,qid_gini_of_total ,.name_repair = "minimal") 
+qid_total_avg_gini_df <- qid_total_avg_gini_df[!duplicated(names(qid_total_avg_gini_df))]
+qid_total_avg_gini_df <- qid_total_avg_gini_df %>% 
+  relocate(qid, el, loc)
+
 # Hierarchy dfs: TAG  ####
 
 # plant-level dfs
