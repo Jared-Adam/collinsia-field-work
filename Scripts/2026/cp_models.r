@@ -1,4 +1,5 @@
-full_data_df
+# install_cmdstan
+library(brms)
 
 # plot 
 ggplot(tag_summary_df, aes(el, max_d.total))+
@@ -47,7 +48,7 @@ new_df <- data.frame(
   qid = NA, 
   loc = NA
 )
-
+?posterior_predict
 pp <- posterior_predict(m1, newdata = new_df, allow_new_levels = TRUE)
 
 pred_df <- cbind(

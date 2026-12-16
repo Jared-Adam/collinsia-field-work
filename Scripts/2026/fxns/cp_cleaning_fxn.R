@@ -385,7 +385,12 @@ D7_value = max(D7_p, na.rm = TRUE)) %>%
   )) %>% 
   mutate(Tag = as.factor(Tag))  
   
+# cleaned_df %>% 
+#   summarise(max = max(D6_p, na.rm = TRUE)) %>% 
+#   filter(is.infinite(max))
   
+
+
 # in the above math there is an issue somewhere that is causing some -Inf values. IDK why
 max_value_df %>% 
   filter(max_p == -Inf)
@@ -762,7 +767,10 @@ tag_intermed_df %>%
   count(n) %>% 
   filter(nn > 1)
   
-  
+tag_intermed_df %>% 
+   filter(is.infinite(D7_p))
+
+
 # tag_intermed_df |>
 #   filter(tag_app == "838.231") |>
 #   arrange(Date)
@@ -802,7 +810,8 @@ expected_rows <- tag_intermed_df %>%
 nrow(tags_complete) == expected_rows
 
   
-  
+  tags_complete %>% 
+   filter(is.infinite(D1_p))
   
   
   
@@ -903,6 +912,10 @@ ggplot(pheno_clean_df, aes( x = PD, y = PH))+
 ggplot(pheno_clean_df, aes( x = FrC, y = FlC))+
   geom_point()
   
+pheno_clean_df%>% 
+   filter(is.infinite(D1_p))
+
+
 # completing the NAs across all rows #####
   
 # last step in cleaning. There are missing rows (D1_p = NA) that need to be NA across the whole row 
@@ -922,7 +935,62 @@ ggplot(pheno_clean_df, aes( x = FrC, y = FlC))+
 #   print(n = Inf)
   
 
+pheno_clean_df %>% 
+  filter(tag_app == '457.476')
+pheno_clean_df %>% 
+  filter(tag_app == '667.226') # I have no record of this in the raw data, so deleting it. This Q started with 14 plants
+pheno_clean_df %>% 
+  filter(is.na(D1_p) & D2_p == 0 & PH != 0)
+  pheno_clean_df %>% 
+    filter(tag_app == '898.975') # this never existed and was a field-typo. Should be 957, which only lived for one round of data 
+pheno_clean_df %>% 
+  filter(qid == "898") %>% 
+  group_by(qid) %>% 
+  count(tag_app)
+pheno_clean_df%>% 
+  filter(tag_app == '914.910') # only alive once, not sure why -inf created
+
+pheno_clean_df %>% 
+  mutate(PH = case_when(tag_app == "457.476" & Date == "2026-04-13" ~ 8,
+    .default = PH)) %>% 
+  mutate(PD = case_when(tag_app == "457.476" & Date == "2026-04-13" ~ 8,
+    .default = PD))%>%   
+  mutate(tag_app = case_when(tag_app == "416.472" & is.na(D1_p) ~ "416.416",
+    tag_app == "416.416" & Date == "2026-06-09" & D1_p == 472 ~ "416.472", 
+  .default = tag_app)) %>% 
+  mutate(D1_p = case_when(tag_app == "416.472" & Date == "2026-06-09" ~ 21,
+    .default = D1_p)) %>% 
+  mutate(Dn1 = case_when(tag_app == "416.472" & Date == "2006-06-09" ~ '123', 
+    .default = Dn1)) %>% 
+  filter(tag_app != "667.226") %>% 
+  filter(tag_app != "898.975") %>% 
+  mutate(D1_p = if_else((PH | PD != 0) & is.na(D1_p),0,D1_p)) %>% # NEW CHECK, WORKS
+  mutate(across(c(10:13), ~ if_else(D1_p == 0 & is.na(.), 0, .))) %>% 
+ filter(tag_app == '457.476')
+  
+
+
+
+
+
+
 full_data_df <- pheno_clean_df %>% 
+  mutate(PH = case_when(tag_app == "457.476" & Date == "2026-04-13" ~ 8,
+    .default = PH)) %>% 
+  mutate(PD = case_when(tag_app == "457.476" & Date == "2026-04-13" ~ 8,
+    .default = PD))%>% 
+    mutate(tag_app = case_when(tag_app == "416.472" & is.na(D1_p) ~ "416.416",
+    tag_app == "416.416" & Date == "2026-06-09" & D1_p == 472 ~ "416.472", 
+  .default = tag_app)) %>% 
+  mutate(D1_p = case_when(tag_app == "416.472" & Date == "2026-06-09" ~ 21,
+    .default = D1_p)) %>% 
+  mutate(Dn1 = case_when(tag_app == "416.472" & Date == "2006-06-09" ~ '123', 
+    .default = Dn1)) %>% 
+  filter(tag_app != "416.416") %>% # never had any data enetered 
+  filter(tag_app != "667.226") %>% 
+  filter(tag_app != "898.975") %>% 
+  mutate(D1_p = if_else((PH | PD != 0) & is.na(D1_p),0,D1_p)) %>% 
+  mutate(across(c(10:13), ~ if_else(D1_p == 0 & is.na(.), 0, .))) %>% # NEW CHECK, WORKS
   relocate(D6_ct, D7_ct, .after = Dn7) %>% 
   select(-c(D6_c.p, D7_c.p)) %>% 
   mutate(D6_ct = case_when(D6_ct == "1.1.1" ~ "1", 
@@ -935,10 +1003,15 @@ full_data_df <- pheno_clean_df %>%
   mutate(across(14:20, as.numeric)) %>% 
   # filter(is.na(D1_p)) %>% 
   # filter(!is.na(D2_p)) %>%
-  mutate(across(c(10:20), ~ if_else(is.na(D1_p), NA_real_,. )))  
+  mutate(across(c(10:20), ~ if_else(D1_p == 0 & is.na(.), 0, .))) %>% # NEW
+  mutate(across(c(10:20), ~ if_else(is.na(D1_p), NA_real_,. )))  %>% 
+  mutate(across(c(21:24), ~ if_else(is.na(D1_p) & (FlC == 0 & FrC == 0 & PH == 0 & PD == 0), NA_real_, .))) 
+  #filter((PH | PD == 0) & (FlC | FrC == 0) & is.na(D1_p)) # checking to see when d1 is NA and the fecundity is 0 and not NA
   # filter(missing_binary == 1) %>% 
   # print(n = Inf)
 
+full_data_df%>% 
+   filter(is.infinite(D1_p))
 
 # ignore ####
   

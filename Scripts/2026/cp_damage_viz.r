@@ -482,3 +482,25 @@ full_data_df %>%
 #   plot_annotation(title = "Fly leaf miner damage percent and Gini index by elevation",
 #     theme = theme(plot.title = element_text(size = 24)))
 
+#-INF ####
+
+# plot 
+ggplot(tag_summary_df, aes(el, max_d.total))+
+  geom_point()+
+  geom_smooth(method = 'gam')
+
+ggplot(qid_summary_df, aes(el, max_d.total))+
+  geom_point()+
+  geom_smooth(method = 'gam')
+
+
+
+
+model_df <- tag_summary_df %>% 
+  mutate(beta_dmg = max_d.total / 100) %>% 
+  relocate(band, qid) %>% 
+  filter(!is.infinite(beta_dmg))
+
+ggplot(model_df, aes(el, beta_dmg))+
+  geom_point()+
+  geom_smooth(method = 'gam')

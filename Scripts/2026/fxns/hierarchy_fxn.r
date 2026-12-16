@@ -117,6 +117,38 @@ tag_max <- full_data_df %>%
     qid = first(qid))%>% 
   relocate(loc, tag_app, el)
 
+#   tag_max %>% 
+#     filter(if_any(c(max_d1, max_d2, max_d3, max_d6, max_d7), is.infinite)) %>% 
+#     print(n = Inf)
+
+# full_data_df %>% 
+#   filter(tag_app == '416.416')
+
+# full_data_df %>% 
+#   filter(qid == '416') %>% 
+#   print(n = Inf)
+
+# full_data_df %>% 
+#   filter(qid == '416') %>%
+#   mutate(tag_app = case_when(tag_app == "416.472" & is.na(D1_p) ~ "416.416",
+#     tag_app == "416.416" & Date == "2026-06-09" & D1_p == 472 ~ "416.472", 
+#   .default = tag_app)) %>% 
+#   mutate(D1_p = case_when(tag_app == "416.472" & Date == "2026-06-09" ~ 21,
+#     .default = D1_p)) %>% 
+#   mutate(Dn1 = case_when(tag_app == "416.472" & Date == "2006-06-09" ~ 123, 
+#     .default = Dn1)) %>% 
+#   print(n = Inf)
+
+# full_data_df %>%
+#   group_by(tag_app) %>%
+#   summarise(
+#     max_val = if (all(is.na(D1_p))) NA_real_ else max(D1_p, na.rm = TRUE)
+#   ) %>% 
+#   filter(is.infinite(max_val))
+  
+
+
+
 tag_mean <- full_data_df %>% 
   group_by(tag_app) %>% 
   summarise(mean_d1 = mean(D1_p, na.rm= TRUE),
